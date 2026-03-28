@@ -1,0 +1,5 @@
+<nav class="erp-tabs" aria-label="Purchase bill sections">
+  @for (tab of tabs; track tab) {
+    <button type="button" [class.active]="tab === activeTab" (click)="selectTab(tab)">{{ tab }}</button>
+  }
+</nav>

@@ -1,0 +1,166 @@
+<main class="purchase-shell">
+  <header class="top-ribbon">
+    <div>
+      <h1>Purchase Bill</h1>
+      <p>Enter information for the purchase bill</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="icon-btn">+</button>
+      <button type="button" class="icon-btn">&#10003;</button>
+      <button type="button" class="icon-btn">&#10005;</button>
+    </div>
+  </header>
+
+  <app-erp-tabs [tabs]="tabs" [activeTab]="activeTab" (activeTabChange)="setActiveTab($event)"></app-erp-tabs>
+
+  <section class="workspace" [formGroup]="form">
+    <article class="entry-panel">
+      @if (activeTab === 'Header') {
+        <div class="meta-row">
+          <label class="meta-field">
+            <span>Created At</span>
+            <input type="datetime-local" formControlName="createdAt" />
+          </label>
+
+          <div class="meta-actions">
+            <label class="meta-field compact">
+              <span>Bill Id</span>
+              <input type="number" min="1" [(ngModel)]="billIdToLoad" [ngModelOptions]="{ standalone: true }" />
+            </label>
+            <button type="button" class="ghost-btn" [disabled]="isBusy" (click)="loadBillForEdit()">
+              {{ isLoadingBill ? 'Loading...' : 'Load Bill' }}
+            </button>
+            <button type="button" class="ghost-btn" [disabled]="isBusy" (click)="exportCurrentBillPdf()">
+              {{ isExportingPdf ? 'Exporting...' : 'Export PDF' }}
+            </button>
+            <button type="button" class="ghost-btn" [disabled]="isBusy" (click)="clearCurrentBill()">New Bill</button>
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'Details') {
+        <div class="entry-actions">
+          <button type="button" class="add-btn" (click)="addRow()">Add Row</button>
+          <button type="button" class="save-btn" [disabled]="isBusy" (click)="submit()">
+            {{ isSaving ? 'Saving...' : (currentBillId ? 'Update Purchase Bill' : 'Save Purchase Bill') }}
+          </button>
+        </div>
+
+        <div class="sync-banner">
+          <span>Status: <strong [class.pending]="currentSyncStatus === 'Pending'">{{ currentSyncStatus }}</strong></span>
+          <span>Online: <strong>{{ isOnline ? 'Yes' : 'No' }}</strong></span>
+          <span>Pending Queue: <strong>{{ pendingCount }}</strong></span>
+          <button type="button" class="ghost-btn" [disabled]="isBusy" (click)="syncPendingBills()">
+            {{ isSyncing ? 'Syncing...' : 'Sync Now' }}
+          </button>
+          @if (isBusy) {
+            <app-loading-indicator
+              [message]="
+                isSaving ? 'Saving purchase bill...' :
+                isLoadingBill ? 'Loading purchase bill...' :
+                isExportingPdf ? 'Generating PDF...' :
+                'Syncing offline bills...'
+              ">
+            </app-loading-indicator>
+          }
+        </div>
+
+        <div class="table-wrap" formArrayName="rows">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Location</th>
+                <th>Standard Cost</th>
+                <th>Standard Price</th>
+                <th>Margin</th>
+                <th>Qty</th>
+                <th>Discount</th>
+                <th>Total Cost</th>
+                <th>Total Selling</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows.controls; track $index) {
+                <tr [formGroupName]="$index" [class.selected-row]="selectedRowIndex === $index" (click)="selectRow($index)">
+                  <td>
+                    <select formControlName="itemId">
+                      <option [ngValue]="null">Select item</option>
+                      @for (item of items; track item.id) {
+                        <option [ngValue]="item.id">{{ item.name }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <select formControlName="locationId">
+                      <option [ngValue]="null">Select location</option>
+                      @for (location of locations; track location.id) {
+                        <option [ngValue]="location.id">{{ location.code }} - {{ location.name }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td><input type="number" step="0.01" min="0" formControlName="cost" /></td>
+                  <td><input type="number" step="0.01" min="0" formControlName="price" /></td>
+                  <td><input [value]="getRowMargin($index) | number:'1.2-2'" readonly /></td>
+                  <td><input type="number" step="0.01" min="0.01" formControlName="quantity" /></td>
+                  <td><input type="number" step="0.01" min="0" max="100" formControlName="discountPercentage" /></td>
+                  <td>{{ (row.value.cost || 0) * (row.value.quantity || 0) | number:'1.2-2' }}</td>
+                  <td>{{ (row.value.price || 0) * (row.value.quantity || 0) | number:'1.2-2' }}</td>
+                  <td>
+                    <button type="button" class="remove-btn" (click)="removeRow($index); $event.stopPropagation()">Remove</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (activeTab === 'Summary') {
+        <div class="summary-inline">
+          <h3>Bill Summary</h3>
+          <p><span>Total Items</span><strong>{{ totalItemsCount }}</strong></p>
+          <p><span>Total Quantity</span><strong>{{ totalQuantityCount | number:'1.2-2' }}</strong></p>
+          <p><span>Gross Total</span><strong>{{ grossTotal | number:'1.2-2' }}</strong></p>
+          <p><span>Total Discounts</span><strong>{{ itemDiscountTotal | number:'1.2-2' }}</strong></p>
+          <p><span>Net Total</span><strong>{{ netTotal | number:'1.2-2' }}</strong></p>
+        </div>
+      }
+
+      @if (submitMessage) {
+        <p class="message success">{{ submitMessage }}</p>
+      }
+      @if (submitError) {
+        <p class="message error">{{ submitError }}</p>
+      }
+      @if (lookupError) {
+        <p class="message error">{{ lookupError }}</p>
+      }
+    </article>
+
+    <aside class="summary-panel">
+      <h2>Summary</h2>
+      <div class="summary-group">
+        <h3>Item Summary</h3>
+        <p><span>Total Items</span><strong>{{ totalItemsCount }}</strong></p>
+        <p><span>Total Qty</span><strong>{{ totalQuantityCount | number:'1.2-2' }}</strong></p>
+        <p><span>Synced Bills</span><strong>{{ syncedCount }}</strong></p>
+        <p><span>Pending Bills</span><strong>{{ pendingCount }}</strong></p>
+      </div>
+
+      <div class="summary-group">
+        <h3>Financial Summary</h3>
+        <p><span>Gross Total</span><strong>{{ grossTotal | number:'1.2-2' }}</strong></p>
+        <p><span>Item Discount</span><strong>{{ itemDiscountTotal | number:'1.2-2' }}</strong></p>
+        <p><span>Total Discounts</span><strong>{{ itemDiscountTotal | number:'1.2-2' }}</strong></p>
+        <p><span>Total Before Tax</span><strong>{{ beforeTaxTotal | number:'1.2-2' }}</strong></p>
+      </div>
+
+      <div class="summary-group net-total">
+        <h3>Net Total</h3>
+        <p><strong>{{ netTotal | number:'1.2-2' }}</strong></p>
+      </div>
+    </aside>
+  </section>
+</main>

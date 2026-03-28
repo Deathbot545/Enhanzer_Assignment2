@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.erp-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px 0;
+  border-bottom: 1px solid #d9e2ef;
+  background: #f4f7fb;
+}
+
+.erp-tabs button {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  background: transparent;
+  color: #51657c;
+  padding: 9px 14px;
+  border-radius: 6px 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.erp-tabs button.active {
+  background: #ffffff;
+  color: #2d4f86;
+  border-color: #d9e2ef;
+}

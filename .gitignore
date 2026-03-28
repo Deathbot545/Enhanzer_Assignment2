@@ -1,0 +1,26 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# VS Code
+.vscode/
+
+# .NET
+bin/
+obj/
+
+# User settings
+*.user
+*.suo
+
+# Local tools
+.config/dotnet-tools.json

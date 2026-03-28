@@ -1,0 +1,27 @@
+.loading-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #eef5ff;
+  border: 1px solid #cfe0fb;
+  border-radius: 6px;
+  color: #2c4e83;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #aac8f4;
+  border-top-color: #2f73ba;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
